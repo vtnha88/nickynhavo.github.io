@@ -1,0 +1,4 @@
+var e=e=>{let t=e==null?``:Array.isArray(e)?e.join(`; `):String(e);return/[",\n\r]/.test(t)?`"${t.replace(/"/g,`""`)}"`:t};function t(t,n){return[t,...n].map(t=>t.map(e).join(`,`)).join(`\r
+`)}function n(e,t){let n=new Blob([`﻿`+t],{type:`text/csv;charset=utf-8`}),r=URL.createObjectURL(n),i=document.createElement(`a`);i.href=r,i.download=e.endsWith(`.csv`)?e:`${e}.csv`,document.body.appendChild(i),i.click(),i.remove(),URL.revokeObjectURL(r)}function r(e){let t=[],n=[],r=``,i=!1,a=e.replace(/^﻿/,``);for(let e=0;e<a.length;e++){let o=a[e];i?o===`"`&&a[e+1]===`"`?(r+=`"`,e++):o===`"`?i=!1:r+=o:o===`"`?i=!0:o===`,`?(n.push(r),r=``):o===`
+`||o===`\r`?(o===`\r`&&a[e+1]===`
+`&&e++,n.push(r),t.push(n),n=[],r=``):r+=o}return(r||n.length)&&(n.push(r),t.push(n)),t.filter(e=>e.some(e=>e.trim()!==``))}export{r as n,t as r,n as t};

@@ -1,0 +1,1 @@
+var e={name:`SalesFlow`,tagline:`CRM`,version:`1.0.0`,locale:`en-US`,currency:`USD`,supportEmail:`support@example.com`,mockLatency:250,storagePrefix:`salesflow`},t=[10,20,30,50];export{t as n,e as t};

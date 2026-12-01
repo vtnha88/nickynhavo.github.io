@@ -1,0 +1,1 @@
+import{t as e}from"./layout-grid-CmUcKh_E.js";import{t}from"./list-0j8qtDL6.js";import{i as n}from"./index-Dk2jeqA7.js";import{Gt as r}from"./vendor-radix-0kbFrH2p.js";var i=r();function a(){return(0,i.jsx)(n,{items:[{label:`List`,href:`/tasks`,icon:(0,i.jsx)(t,{})},{label:`Board`,href:`/tasks/board`,icon:(0,i.jsx)(e,{})}]})}export{a as t};

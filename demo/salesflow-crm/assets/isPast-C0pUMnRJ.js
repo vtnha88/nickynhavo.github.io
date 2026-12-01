@@ -1,0 +1,1 @@
+import{N as e}from"./vendor-radix-0kbFrH2p.js";function t(t){return+e(t)<Date.now()}export{t};
