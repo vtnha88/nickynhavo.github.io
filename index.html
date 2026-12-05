@@ -13,7 +13,7 @@
     content="Nha Vo — Senior Frontend Developer with 15+ years of experience building web applications.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
   <style>
     :root {
       --paper: #eef0f4;
@@ -25,8 +25,8 @@
       --cobalt: #e200ff;
       --redline: #e8336d;
       --on-cobalt: #ffffff;
-      --display: "Bricolage Grotesque", "Arial Narrow", sans-serif;
-      --body: "Instrument Sans", system-ui, sans-serif;
+      --display: "Plus Jakarta Sans", system-ui, sans-serif;
+      --body: "Plus Jakarta Sans", system-ui, sans-serif;
       --gutter: clamp(20px, 4vw, 56px);
       --max: 1280px;
       color-scheme: light;
@@ -69,7 +69,7 @@
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--mist);
     }
-    .logo { font: 700 20px/1 var(--display); text-decoration: none; font-variation-settings: "wdth" 80; }
+    .logo { font: 700 20px/1 var(--display); text-decoration: none; }
     header nav { margin-left: auto; }
     #menu { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; }
     #menu a { text-decoration: none; font-weight: 500; font-size: 15px; }
@@ -99,7 +99,6 @@
       font-size: clamp(72px, 23vw, 340px);
       line-height: .82;
       font-weight: 800;
-      font-variation-settings: "wdth" 75, "opsz" 96;
       letter-spacing: -0.035em;
       padding: .06em .08em .1em .04em;
     }
@@ -164,7 +163,7 @@
     .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 40px; }
     .section-head h2, .about h2, .contact h2 {
       font-size: clamp(44px, 7vw, 88px); line-height: .95; font-weight: 800;
-      font-variation-settings: "wdth" 78; letter-spacing: -0.03em;
+      letter-spacing: -0.03em;
     }
     .projects .section-head { flex-direction: row-reverse; }
     .section-head p { color: var(--ink-2); font-size: 15px; }
@@ -201,7 +200,7 @@
     .career { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: start; }
     .career .eyebrow { color: var(--ink-2); font-size: 15px; }
     .year {
-      font: 800 clamp(96px, 14vw, 180px)/.9 var(--display); font-variation-settings: "wdth" 75;
+      font: 800 clamp(96px, 14vw, 180px)/.9 var(--display);
       color: var(--cobalt); font-variant-numeric: tabular-nums; letter-spacing: -0.03em;
     }
     #role { font-weight: 600; font-size: 19px; margin-top: 12px; }
@@ -287,7 +286,19 @@
       .case .three { grid-template-columns: minmax(0, 1fr); }
       .frame-label { font-size: 11px; }
     }
+    /* Motion: hidden start states, only when JS motion is active */
+    html.motion .role, html.motion .summary, html.motion .actions .btn,
+    html.motion .section-head h2, html.motion .skill-row, html.motion .project { opacity: 0; }
+    .role .w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .08em; margin-bottom: -.08em; }
+    .role .w > i { display: inline-block; font-style: normal; will-change: transform; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
   </style>
+  <script>
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("motion");
+      window.motionFallback = setTimeout(() => document.documentElement.classList.remove("motion"), 4000); // fallback if Motion fails to load
+    }
+  </script>
 </head>
 </head>
 
@@ -801,12 +812,61 @@
       applyTheme(initial);
       toggle.addEventListener("click", () => {
         const next = root.dataset.theme === "dark" ? "light" : "dark";
-        applyTheme(next);
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!document.startViewTransition || reduce) applyTheme(next);
+        else {
+          // Circle grows from the button; the new theme shows inside it.
+          const r = toggle.getBoundingClientRect();
+          const x = r.left + r.width / 2, y = r.top + r.height / 2;
+          const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+          document.startViewTransition(() => applyTheme(next)).ready.then(() => {
+            root.animate(
+              { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+              { duration: 700, easing: "cubic-bezier(.65,0,.35,1)", pseudoElement: "::view-transition-new(root)" }
+            );
+          });
+        }
         try { localStorage.setItem("nha-vo-theme", next); }
         catch (_) { /* Theme still works for this page view if storage is unavailable. */ }
       });
     })();
 
+  </script>
+  <script type="module">
+    import { animate, inView, scroll, stagger } from "https://cdn.jsdelivr.net/npm/motion@12/+esm";
+    window.Motion = { animate, inView, scroll, stagger };
+
+    if (document.documentElement.classList.contains("motion")) {
+      clearTimeout(window.motionFallback);
+      const ease = [0.2, 0.7, 0.2, 1];
+
+      // Hero: continue the spec-drawing sequence — words rise out of a mask after the measure line draws.
+      const role = document.querySelector(".role");
+      const where = role.querySelector("span");
+      const words = role.firstChild.textContent.trim().split(" ");
+      role.setAttribute("aria-label", words.join(" "));
+      role.firstChild.replaceWith(...words.flatMap((w, i) => {
+        const outer = document.createElement("span"); outer.className = "w"; outer.setAttribute("aria-hidden", "true");
+        const inner = document.createElement("i"); inner.textContent = w; outer.append(inner);
+        return i < words.length - 1 ? [outer, " "] : [outer];
+      }));
+      role.style.opacity = 1;
+      animate(".role .w > i", { y: ["110%", "0%"] }, { duration: 0.7, delay: stagger(0.06, { startDelay: 1.5 }), ease });
+      animate(where, { opacity: [0, 1] }, { duration: 0.6, delay: 2.2 });
+      animate(".summary", { opacity: [0, 1], y: [16, 0] }, { duration: 0.7, delay: 2.1, ease });
+      animate(".actions .btn", { opacity: [0, 1], y: [12, 0] }, { duration: 0.5, delay: stagger(0.08, { startDelay: 2.3 }), ease });
+
+      // Sections: heading slides in like a layer being placed, then its rows follow.
+      inView(".section-head h2", el => {
+        animate(el, { opacity: [0, 1], x: [-24, 0], clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)"] }, { duration: 0.8, ease });
+      }, { amount: 0.8 });
+      [".skill-row", ".project"].forEach(sel => {
+        inView(sel, el => {
+          const group = [...el.parentElement.children];
+          animate(el, { opacity: [0, 1], y: [28, 0] }, { duration: 0.7, delay: (group.indexOf(el) % 2) * 0.1, ease });
+        }, { amount: 0.25 });
+      });
+    }
   </script>
 </body>
 
